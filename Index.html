@@ -1,0 +1,469 @@
+<!DOCTYPE HTML>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Portfolio | Gabriel C. Apostol</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+      /* ====== GLOBAL RESET ====== */
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Poppins", "Inter", "Segoe UI", sans-serif;
+        color: #222;
+        background: #f9f9fb;
+        display: flex;
+        min-height: 100vh;
+        overflow-x: hidden;
+        transition: background 0.4s, color 0.4s;
+      }
+
+      /* ====== THEMES ====== */
+      body.dark { background: #111; color: #f0f0f0; }
+      body.dark section, body.dark header { background: #1c1c1c; color: #eee; }
+      body.dark h2, body.dark nav h2 { color: #ff6933; }
+
+      body.ocean { background: #e3f2fd; color: #0d47a1; }
+      body.ocean section, body.ocean header { background: #bbdefb; color: #0d47a1; }
+      body.ocean h2, body.ocean nav h2 { color: #1565c0; }
+      body.ocean nav { background: #0d47a1; }
+
+      /* ====== SIDEBAR NAVIGATION ====== */
+      nav {
+        width: 250px;
+        background: #111;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 30px 0 60px;
+        position: fixed;
+        top: 0; bottom: 0; left: 0;
+        box-shadow: 4px 0 25px rgba(0,0,0,0.4);
+        z-index: 1000;
+        transition: all 0.4s ease;
+      }
+
+      nav h2 {
+        font-size: 1.4rem;
+        margin-bottom: 25px;
+        color: #ff3b1f;
+      }
+
+      nav ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+      }
+
+      nav ul li { width: 100%; }
+
+      nav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 30px;
+        color: #eee;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+      }
+
+      nav a:hover {
+        background: #1c1c1c;
+        border-left: 4px solid #ff3b1f;
+        color: #fff;
+        transform: translateX(3px);
+      }
+
+      /* ====== THEME DROPDOWN INSIDE NAV ====== */
+      .theme-select {
+        margin-top: auto;
+        background: #ff3b1f;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 10px;
+        cursor: pointer;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        transition: transform 0.3s, background 0.3s;
+      }
+      .theme-select:hover { transform: scale(1.05); background: #ff6933; }
+
+      /* ====== MAIN CONTENT ====== */
+      main {
+        margin-left: 250px;
+        padding: 50px;
+        flex: 1;
+      }
+
+      header {
+        text-align: center;
+        background: #fff;
+        border-radius: 20px;
+        padding: 3rem 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        margin-bottom: 3rem;
+        animation: fadeSlide 1s ease forwards;
+      }
+
+      header .image.avatar {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin: 0 auto 20px;
+        border: 5px solid #ff3b1f;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        transition: transform 0.3s ease;
+      }
+
+      header .image.avatar:hover { transform: scale(1.05); }
+
+      header img { width: 100%; height: 100%; object-fit: cover; }
+
+      header h1 { font-size: 1.8rem; color: #111; }
+
+      /* ====== CONTACT ICONS ====== */
+      .contact-icons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
+        animation: fadeIn 1s ease forwards;
+      }
+
+      .contact-icons a {
+        color: #fff;
+        background: #ff3b1f;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 1.2rem;
+        transition: all 0.3s;
+      }
+
+      .contact-icons a:hover {
+        background: #111;
+        transform: translateY(-3px) rotate(10deg);
+      }
+
+      /* ====== SECTIONS ====== */
+      section {
+        background: #fff;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: transform 0.6s ease, opacity 0.6s ease;
+      }
+      section.visible { opacity: 1; transform: translateY(0); }
+
+      section h2 {
+        margin-top: 0;
+        color: #ff3b1f;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 6px;
+        font-size: 1.6rem;
+      }
+
+      /* ====== ABOUT INFO TABLE ====== */
+      .about-info {
+        margin-top: 15px;
+        line-height: 1.8;
+        font-size: 1rem;
+      }
+      .about-info strong { color: #ff3b1f; }
+
+      /* ====== SKILLS ====== */
+      #skills .skill { margin-bottom: 20px; }
+      .skill-name {
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .progress-bar {
+        width: 100%;
+        background: #e5e5e5;
+        height: 12px;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .progress {
+        height: 100%;
+        background: linear-gradient(90deg, #ff3b1f, #ff6933);
+        width: 0;
+        border-radius: 6px;
+        transition: width 1s ease-in-out;
+      }
+      .progress.animate { width: var(--progress); }
+
+      /* ====== PORTFOLIO ====== */
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+      }
+
+      .work-item {
+        text-align: center;
+        border: 2px solid #ff3b1f;
+        border-radius: 16px;
+        padding: 1rem;
+        background: #fff;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        cursor: pointer;
+      }
+      .work-item:hover {
+        transform: translateY(-6px) scale(1.03);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+      }
+      .work-item img {
+        width: 100%;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        transition: transform 0.4s ease;
+      }
+      .work-item:hover img { transform: scale(1.05); }
+
+      .work-item h3 { margin: 10px 0 5px; color: #111; }
+      .work-item p { color: #555; font-size: 0.95rem; }
+
+      /* ====== CONTACT SECTION ====== */
+      #three {
+        text-align: center;
+        animation: fadeIn 1s ease forwards;
+      }
+      #three ul { list-style: none; padding: 0; }
+      #three li { margin: 8px 0; }
+      #three a { color: #ff3b1f; text-decoration: none; transition: color 0.3s; }
+      #three a:hover { color: #ff6933; }
+
+      /* ====== FOOTER ====== */
+      footer {
+        text-align: center;
+        margin-top: 30px;
+        color: #777;
+        animation: fadeIn 1.2s ease forwards;
+      }
+
+      /* ====== MODAL PREVIEW ====== */
+      .modal {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+      }
+      .modal-content {
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        max-width: 600px;
+        text-align: center;
+        position: relative;
+        animation: fadeSlide 0.5s ease;
+      }
+      .modal-content img {
+        width: 100%;
+        border-radius: 10px;
+        margin-bottom: 15px;
+      }
+      .close-btn {
+        position: absolute;
+        top: 10px; right: 15px;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #333;
+      }
+
+      /* ====== ANIMATIONS ====== */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes fadeSlide {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ====== RESPONSIVE DESIGN ====== */
+      @media (max-width: 900px) {
+        nav { width: 200px; }
+        main { margin-left: 200px; padding: 30px; }
+      }
+      @media (max-width: 700px) {
+        nav {
+          width: 100%;
+          height: auto;
+          flex-direction: row;
+          justify-content: space-around;
+          bottom: 0; top: auto;
+          padding: 10px 0;
+        }
+        nav h2 { display: none; }
+        main { margin: 0; padding: 20px; }
+        body { flex-direction: column; }
+        .theme-select { position: relative; margin-top: 0; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav>
+      <h2>Portfolio</h2>
+      <ul>
+        <li><a href="#one"><i class="fa-solid fa-user"></i> About Me</a></li>
+        <li><a href="#skills"><i class="fa-solid fa-code"></i> Skills</a></li>
+        <li><a href="#two"><i class="fa-solid fa-briefcase"></i> Portfolio</a></li>
+        <li><a href="#three"><i class="fa-solid fa-envelope"></i> Contact</a></li>
+      </ul>
+
+      <select id="themeSelect" class="theme-select">
+        <option value="">Theme</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="ocean">Ocean</option>
+      </select>
+    </nav>
+
+    <main>
+      <header id="header">
+        <div class="image avatar">
+          <img src="Profile.png" alt="Profile Picture" />
+        </div>
+        <h1>HELLO, I'm <strong>Gabriel C. Apostol</strong><br>an aspiring web developer.</h1>
+        <div class="contact-icons">
+          <a href="mailto:gblapostol@gmail.com"><i class="fa-solid fa-envelope"></i></a>
+          <a href="https://github.com/IOtry-GBL" target="_blank"><i class="fab fa-github"></i></a>
+          <a href="https://www.facebook.com/DontReadTheChat" target="_blank"><i class="fab fa-facebook"></i></a>
+        </div>
+      </header>
+
+      <section id="one">
+        <h2>About Me</h2>
+        <p>I'm Gabriel C. Apostol, an aspiring full-stack web developer currently studying at Davao del Sur State College.</p>
+        <div class="about-info">
+          <p><strong>Birthdate:</strong> April 8, 2004</p>
+          <p><strong>Age:</strong> 21</p>
+          <p><strong>Address:</strong> Prk. Gemelina, Cogon, Digos City</p>
+          <p><strong>Year/Course:</strong> 3rd Year / Bachelor of Science in Information Technology</p>
+          <p><strong>Studied at:</strong> Davao del Sur State College</p>
+        </div>
+      </section>
+
+      <section id="skills">
+        <h2>Skills</h2>
+        <div class="skill"><div class="skill-name">HTML <span>50%</span></div><div class="progress-bar"><div class="progress" style="--progress:50%;"></div></div></div>
+        <div class="skill"><div class="skill-name">CSS <span>50%</span></div><div class="progress-bar"><div class="progress" style="--progress:50%;"></div></div></div>
+        <div class="skill"><div class="skill-name">JavaScript <span>50%</span></div><div class="progress-bar"><div class="progress" style="--progress:50%;"></div></div></div>
+        <div class="skill"><div class="skill-name">MySQL <span>80%</span></div><div class="progress-bar"><div class="progress" style="--progress:80%;"></div></div></div>
+        <div class="skill"><div class="skill-name">PHP <span>50%</span></div><div class="progress-bar"><div class="progress" style="--progress:50%;"></div></div></div>
+        <div class="skill"><div class="skill-name">C# <span>91%</span></div><div class="progress-bar"><div class="progress" style="--progress:91%;"></div></div></div>
+      </section>
+
+      <section id="two">
+        <h2>Portfolio</h2>
+        <div class="row">
+          <article class="work-item" data-title="Activity 1" data-desc="Hover Effect" data-img="act1.png" data-link="https://github.com/IOtry-GBL/ACTIVITY1-and-3--Web-Dev.git">
+            <img src="act1.png" alt="Activity 1" />
+            <h3>Activity 1</h3><p>Hover Effect</p>
+          </article>
+          <article class="work-item" data-title="Activity 2" data-desc="All Tags" data-img="act2.png" data-link="https://github.com/IOtry-GBL/ACTIVITY2--Web-Dev.git">
+            <img src="act2.png" alt="Activity 2" />
+            <h3>Activity 2</h3><p>All Tags</p>
+          </article>
+          <article class="work-item" data-title="Activity 3" data-desc="Text Change on Click" data-img="act1.png" data-link="https://github.com/IOtry-GBL/ACTIVITY1-and-3--Web-Dev.git">
+            <img src="act1.png" alt="Activity 3" />
+            <h3>Activity 3</h3><p>Text Change on Click</p>
+          </article>
+          <article class="work-item" data-title="Activity 4" data-desc="Dark Mode" data-img="act4.png" data-link="https://github.com/IOtry-GBL/ACTIVITY4--Web-Dev.git">
+            <img src="act4.png" alt="Activity 4" />
+            <h3>Activity 4</h3><p>Dark Mode</p>
+          </article>
+          <article class="work-item" data-title="Activity 5" data-desc="Task Manager / DOM" data-img="act5.png" data-link="https://github.com/IOtry-GBL/ACTIVITY5--Web-Dev.git">
+            <img src="act5.png" alt="Activity 5" />
+            <h3>Activity 5</h3><p>Task Manager / DOM</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="three">
+        <h2>Contact</h2>
+        <p>Let’s work together! You can reach me below:</p>
+        <ul>
+          <li><strong>Email:</strong> <a href="mailto:gblapostol@gmail.com">gblapostol@gmail.com</a></li>
+          <li><strong>Facebook:</strong> <a href="https://www.facebook.com/DontReadTheChat" target="_blank">facebook.com/DontReadTheChat</a></li>
+          <li><strong>GitHub:</strong> <a href="https://github.com/IOtry-GBL" target="_blank">github.com/IOtry-GBL</a></li>
+        </ul>
+      </section>
+
+      <footer><p>© 2025 Gabriel C. Apostol. All rights reserved.</p></footer>
+    </main>
+
+    <!-- MODAL -->
+    <div class="modal" id="modal">
+      <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <img src="" alt="Preview" id="modal-img">
+        <h3 id="modal-title"></h3>
+        <p id="modal-desc"></p>
+        <a id="modal-link" href="#" target="_blank" style="color:#ff3b1f; font-weight:bold;">View on GitHub</a>
+      </div>
+    </div>
+
+    <script>
+      // Animate sections when in view
+      const sections = document.querySelectorAll("section");
+      const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+          if(entry.isIntersecting){
+            entry.target.classList.add("visible");
+            entry.target.querySelectorAll(".progress").forEach(bar=>{
+              setTimeout(()=> bar.classList.add("animate"),200);
+            });
+          }
+        });
+      }, { threshold: 0.2 });
+      sections.forEach(sec => observer.observe(sec));
+
+      // Modal Portfolio Preview
+      const modal = document.getElementById("modal");
+      const modalImg = document.getElementById("modal-img");
+      const modalTitle = document.getElementById("modal-title");
+      const modalDesc = document.getElementById("modal-desc");
+      const modalLink = document.getElementById("modal-link");
+      const closeBtn = document.querySelector(".close-btn");
+
+      document.querySelectorAll(".work-item").forEach(item=>{
+        item.addEventListener("click", ()=>{
+          modal.style.display = "flex";
+          modalImg.src = item.dataset.img;
+          modalTitle.textContent = item.dataset.title;
+          modalDesc.textContent = item.dataset.desc;
+          modalLink.href = item.dataset.link;
+        });
+      });
+      closeBtn.addEventListener("click", ()=> modal.style.display = "none");
+      window.addEventListener("click", (e)=>{ if(e.target === modal) modal.style.display = "none"; });
+
+      // Theme Switcher
+      const themeSelect = document.getElementById("themeSelect");
+      themeSelect.addEventListener("change", ()=>{
+        document.body.classList.remove("dark", "ocean");
+        if(themeSelect.value === "dark") document.body.classList.add("dark");
+        if(themeSelect.value === "ocean") document.body.classList.add("ocean");
+      });
+    </script>
+  </body>
+</html>
